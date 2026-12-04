@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo en línea</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#0e4a3a;--panel:#fbf6ea;--ink:#1d2a26;--mute:#5d6b65;--line:#d9cfb6;--accent:#e8a317;--btn:#b3261e;--c0:#2b6cd9;--c1:#d92b3a;--c2:#f2f2f2;--c3:#2fa05b;--c4:#f2c21b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--panel:#16231f;--ink:#eef3ef;--mute:#9db0a7;--line:#2c4038;--felt:#08281f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--felt);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:500}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:12px;flex-wrap:wrap}
+h1{font-family:'Bowlby One',Impact,sans-serif;font-weight:400;font-size:2rem;margin:0}
+.ver{font-size:.8rem;opacity:.8;font-family:Nunito,sans-serif}
+.hb{display:flex;gap:8px;align-items:center}.st{font-size:.85rem;font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid,.grid2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.sp{margin-top:14px}.hide{display:none!important}
+h2{font-size:1.05rem;margin:0 0 10px}
+input,select,button{font:inherit;font-weight:800;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px}
+input{width:100%;margin:0 0 8px;font-weight:700}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.main{width:100%;background:var(--btn);border-color:var(--btn);color:#fff;font-size:1.2rem;padding:14px;box-shadow:0 6px 0 #7d1812,0 12px 16px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+button.main:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #7d1812}
+button.main:disabled{opacity:.5;cursor:default}
+button.on{background:var(--accent);border-color:var(--accent);color:#1d1a10}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.stage{text-align:center}
+.scene{position:relative;width:250px;height:250px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;perspective:700px}
+.cage{position:absolute;inset:0;transform-style:preserve-3d;animation:cage 16s linear infinite}
+.cage.fast{animation-duration:.9s}
+.cage i{position:absolute;inset:0;border:4px solid var(--accent);border-radius:50%;opacity:.8}
+.cage i:nth-child(2){transform:rotateY(60deg)}.cage i:nth-child(3){transform:rotateY(120deg)}
+@keyframes cage{from{transform:rotateX(65deg) rotateY(0)}to{transform:rotateX(65deg) rotateY(360deg)}}
+.ball{width:200px;height:200px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#fff 0 12%,var(--bc,#8a948f) 13% 100%);box-shadow:inset 0 -14px 24px rgba(0,0,0,.28),0 10px 20px rgba(0,0,0,.3);color:#fff}
+.ball.pop{animation:pop .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{0%{transform:rotateY(-720deg) rotateX(50deg) scale(.3)}70%{transform:rotateY(18deg) scale(1.12)}100%{transform:rotateY(0) scale(1)}}
+@keyframes flip{0%{transform:rotateY(180deg) translateZ(40px) scale(1.4)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.ball.pop,.cage,.cell.cur{animation:none}}
+.ball .l{font-family:'Bowlby One',Impact,sans-serif;font-size:1.6rem;line-height:1}
+.ball .n{font-family:'Bowlby One',Impact,sans-serif;font-size:4.6rem;line-height:1}
+.ball.l2,.ball.l4{color:#222}
+.count{color:var(--mute);margin:0 0 10px;font-weight:700}
+.last{display:flex;gap:6px;justify-content:center;margin-top:10px;min-height:40px}
+.mini{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bowlby One',Impact,sans-serif;font-size:.9rem;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 10%,var(--bc) 12% 100%);color:#fff;box-shadow:inset 0 -5px 8px rgba(0,0,0,.3),0 3px 5px rgba(0,0,0,.3)}
+.mini.l2,.mini.l4{color:#222}
+.board{display:grid;gap:5px;grid-template-columns:repeat(15,1fr);perspective:900px}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:800;font-size:clamp(.62rem,1.9vw,.95rem);border:1.5px solid var(--line);color:var(--mute)}
+.cell.hit{background:var(--bc);border-color:var(--bc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.cell.hit.l2,.cell.hit.l4{color:#222}
+.cell.cur{outline:3px solid var(--accent);outline-offset:1px;animation:flip .8s ease-out;position:relative;z-index:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;perspective:900px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 5px 0 var(--line),0 8px 12px rgba(0,0,0,.18)}
+.card.win{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),0 8px 14px rgba(0,0,0,.25)}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.9rem;margin-bottom:6px}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px;text-align:center;font-family:'Bowlby One',Impact,sans-serif;font-size:1.05rem}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:2px solid var(--line);font-weight:800}
+.c.hit{background:var(--accent);border-color:var(--accent);color:#1d1a10}
+button.x{padding:0 9px;border-radius:8px;line-height:1.5}
+button.claim{width:100%;margin-top:8px;background:var(--btn);border-color:var(--btn);color:#fff}
+.msg{min-height:1.3em;font-weight:800;color:var(--btn);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar img{width:84px;height:84px;border-radius:8px;background:#fff}
+.code{font-family:'Bowlby One',Impact,sans-serif;font-size:1.6rem;letter-spacing:.1em}
+.guide{margin-bottom:14px;line-height:1.5}.guide ol{margin:6px 0 10px;padding-left:20px}.guide li{margin:4px 0}
+.feed{list-style:none;margin:0;padding:0}.feed li{padding:6px 0;border-bottom:1px solid var(--line);font-weight:700}
+.ok{color:var(--c3)}.no{color:var(--c1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Bingo en línea <span class="ver" id="ver"></span></h1>
+<div class="hb"><span class="st" id="st" style="color:#fff"></span><button id="bGuide" aria-expanded="false">Guía de inicio rápido</button></div>
+</header>
+
+<section class="panel guide hide" id="guide" aria-label="Guía de inicio rápido">
+<h2>Guía de inicio rápido</h2>
+<div class="row" style="justify-content:flex-start;margin:0 0 8px" role="tablist">
+<button id="tH" class="on" role="tab" aria-selected="true">Soy anfitrión</button>
+<button id="tP" role="tab" aria-selected="false">Soy jugador</button>
+</div>
+<div id="gH"><ol>
+<li><b>Cree la sala:</b> escriba el nombre del bingo y toque <b>Crear sala</b>. Aparece un código de 5 letras.</li>
+<li><b>Invite a los jugadores:</b> toque <b>Copiar invitación</b> y péguela en WhatsApp, o muéstreles el QR.</li>
+<li><b>Espere a que entren:</b> arriba verá cuántos jugadores hay en la sala.</li>
+<li><b>Saque las bolas:</b> toque <b>Sacar bola</b>, o active <b>Automático</b> y elija la velocidad. Todos ven la bola al mismo tiempo.</li>
+<li><b>Revise los cantos:</b> cuando alguien cante, aparece en <b>Cantos</b> con ✔ válido o ✘ no válido.</li>
+<li><b>Nueva ronda:</b> toque <b>Nueva partida</b> y confirme. Los cartones de los jugadores se mantienen.</li>
+</ol></div>
+<div id="gP" class="hide"><ol>
+<li><b>Entre a la sala:</b> abra el enlace que le enviaron, o escriba el código en <b>Soy jugador</b>, ponga su nombre y toque <b>Entrar a jugar</b>.</li>
+<li><b>Tome sus cartones:</b> ya tiene uno. Toque <b>Agregar cartón</b> para tener más (hasta 20).</li>
+<li><b>Mire el bolillero:</b> cada bola que sale aparece en pantalla y se marca sola en el tablero y en sus cartones.</li>
+<li><b>Cante a tiempo:</b> cuando un cartón complete una fila, columna o diagonal aparece <b>Cantar Línea</b>. Si se llena entero, aparece <b>Cantar BINGO</b>. Tóquelo de inmediato.</li>
+<li><b>Voz:</b> active <b>Voz</b> si quiere que el celular cante cada número.</li>
+</ol></div>
+<button id="bGuideClose">Entendido</button>
+</section>
+
+<div id="home" class="grid2">
+<section class="panel">
+<h2>Soy el anfitrión</h2>
+<p>Cree una sala y comparta el código. Usted saca las bolas y todos juegan desde su celular.</p>
+<input id="hName" placeholder="Nombre del bingo (opcional)" maxlength="40">
+<button class="main" id="bCreate">Crear sala</button>
+</section>
+<section class="panel">
+<h2>Soy jugador</h2>
+<input id="pCode" placeholder="Código de la sala" maxlength="6" autocapitalize="characters" autocomplete="off">
+<input id="pName" placeholder="Su nombre" maxlength="24">
+<button class="main" id="bJoin">Entrar a jugar</button>
+<p class="msg" id="hmsg" role="status"></p>
+</section>
+</div>
+
+<div id="game" class="hide">
+<div class="panel bar">
+<div>Sala <span class="code" id="rcode"></span><div id="rname" style="font-weight:800"></div></div>
+<div>Jugadores: <b id="np">0</b></div>
+<img id="qr" alt="Código QR de la sala" width="84" height="84">
+<button id="bShare">Copiar invitación</button>
+<button id="bLeave">Salir</button>
+</div>
+<div class="grid">
+<section class="panel stage" aria-label="Bolillero">
+<div class="scene"><div class="cage" id="cage" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ball" id="ball" aria-live="polite"><span class="l" id="bl"></span><span class="n" id="bn">—</span></div></div>
+<p class="count" id="count"></p>
+<div id="hostCtl" class="hide">
+<button class="main" id="bDraw">Sacar bola</button>
+<div class="row">
+<button id="bAuto">Automático: no</button>
+<select id="spd" aria-label="Velocidad"><option value="3000">Cada 3 s</option><option value="5000" selected>Cada 5 s</option><option value="8000">Cada 8 s</option></select>
+<button id="bReset">Nueva partida</button>
+</div>
+</div>
+<div class="row"><button id="bVoice">Voz: no</button></div>
+<p class="msg" id="msg" role="status"></p>
+<div class="last" id="last"></div>
+<h2 class="sp">Cantos</h2>
+<ul class="feed" id="feed"></ul>
+</section>
+<div>
+<section class="panel"><h2>Tablero</h2><div class="board" id="board"></div></section>
+<section class="panel sp" aria-label="Mis cartones">
+<h2>Mis cartones</h2>
+<div class="row" style="justify-content:flex-start;margin:0 0 12px">
+<button id="bAdd">Agregar cartón</button><button id="bClear">Quitar todos</button>
+</div>
+<div class="cards" id="cards"></div>
+</section>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+/* ===== CONFIGURACIÓN: dirección de su Realtime Database de Firebase ===== */
+var DB="https://mensajes-fiesta-default-rtdb.firebaseio.com";
+var VERSION="2.1.0",KEY="bingo_online_v2";
+var $=function(i){return document.getElementById(i)};
+var L={code:"",host:false,name:"",pid:"",seen:false,voice:false};
+try{Object.assign(L,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!L.pid)L.pid="p"+Math.random().toString(36).slice(2,9);
+var R={},D=[],es=null,timer=null,auto=false,shown=-1,cards=[],resetArm=false,resetT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
+function cKey(){return "bingo_cards_"+L.code+"_"+L.pid}
+function loadCards(){try{cards=JSON.parse(localStorage.getItem(cKey())||"[]")}catch(e){cards=[]}}
+function saveCards(){try{localStorage.setItem(cKey(),JSON.stringify(cards))}catch(e){}}
+function api(path,method,body){return fetch(DB+"/bingo/"+path+".json",{method:method||"GET",body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function cls(n){return "l"+Math.floor((n-1)/15)}
+function col(n){return "var(--c"+Math.floor((n-1)/15)+")"}
+function letter(n){return "BINGO"[Math.floor((n-1)/15)]}
+function mkCard(){var c=[];for(var i=0;i<5;i++){var p=[];for(var j=1;j<=15;j++)p.push(i*15+j);p.sort(function(){return Math.random()-.5});c.push(p.slice(0,5))}return c}
+function isM(g,c,r,S){return (c===2&&r===2)||S.has(g[c][r])}
+function status(g,S){var full=true,line=false,i,j;
+ for(i=0;i<5;i++){var a=true,b=true;for(j=0;j<5;j++){if(!isM(g,j,i,S))a=false;if(!isM(g,i,j,S))b=false}if(a||b)line=true}
+ var d1=true,d2=true;for(i=0;i<5;i++){if(!isM(g,i,i,S))d1=false;if(!isM(g,i,4-i,S))d2=false}
+ if(d1||d2)line=true;
+ for(i=0;i<5;i++)for(j=0;j<5;j++)if(!isM(g,i,j,S))full=false;
+ return full?2:(line?1:0)}
+var LET='<div class="letters"><span style="color:var(--c0)">B</span><span style="color:var(--c1)">I</span><span>N</span><span style="color:var(--c3)">G</span><span style="color:#c99a00">O</span></div>';
+
+/* ---- datos en tiempo real ---- */
+function setPath(path,data){var s=path.split("/").filter(Boolean);
+ if(!s.length){R=data||{};return}
+ var o=R;for(var i=0;i<s.length-1;i++){if(typeof o[s[i]]!=="object"||o[s[i]]===null)o[s[i]]={};o=o[s[i]]}
+ if(data===null)delete o[s[s.length-1]];else o[s[s.length-1]]=data}
+function listen(){
+ if(es)es.close();R={};shown=-1;
+ es=new EventSource(DB+"/bingo/"+L.code+".json");
+ es.addEventListener("open",function(){$("st").textContent="● En línea"});
+ es.onerror=function(){$("st").textContent="Reconectando…"};
+ es.addEventListener("put",function(e){var m=JSON.parse(e.data);setPath(m.path,m.data);render()});
+ es.addEventListener("patch",function(e){var m=JSON.parse(e.data),b=m.path==="/"?"":m.path;for(var k in m.data)setPath(b+"/"+k,m.data[k]);render()});
+}
+function speak(n){if(!L.voice||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(letter(n)+", "+n);u.lang="es-ES";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- dibujo ---- */
+function render(){
+ D=(R.d||"").split(",").filter(Boolean).map(Number);var S=new Set(D),n=D[D.length-1];
+ var ball=$("ball"),isNew=shown>=0&&D.length>shown;
+ if(!n){ball.className="ball";ball.style.removeProperty("--bc");$("bl").textContent="";$("bn").textContent="—"}
+ else{ball.className="ball "+cls(n);ball.style.setProperty("--bc",col(n));$("bl").textContent=letter(n);$("bn").textContent=n;
+  if(isNew){void ball.offsetWidth;ball.classList.add("pop");var cg=$("cage");cg.classList.add("fast");setTimeout(function(){cg.classList.remove("fast")},900);speak(n)}}
+ shown=D.length;
+ $("count").textContent="Salieron "+D.length+" de 75";
+ $("rcode").textContent=L.code;$("rname").textContent=(R.m&&R.m.n)||"";
+ $("np").textContent=R.p?Object.keys(R.p).length:0;
+ $("bDraw").disabled=D.length>=75;
+ var last=$("last");last.innerHTML="";
+ D.slice(-6,-1).reverse().forEach(function(v){var m=document.createElement("div");m.className="mini "+cls(v);m.style.setProperty("--bc",col(v));m.textContent=v;last.appendChild(m)});
+ var b=$("board");b.innerHTML="";
+ for(var v=1;v<=75;v++){var d=document.createElement("div"),h=S.has(v);d.className="cell"+(h?" hit "+cls(v):"")+(v===n?" cur":"");d.style.setProperty("--bc",col(v));d.textContent=v;b.appendChild(d)}
+ renderCards(S);renderFeed();
+}
+function renderCards(S){
+ var box=$("cards");box.innerHTML="";
+ cards.forEach(function(cd){
+  var st=status(cd.g,S),w=document.createElement("div");w.className="card"+(st?" win":"");
+  var badge=st===2?"¡BINGO!":(st===1?"Línea":"");
+  var h='<div class="hd"><span>Cartón '+cd.id+'</span><button class="x" data-x="'+cd.id+'" aria-label="Quitar cartón '+cd.id+'">×</button></div>'+LET+'<div class="g">';
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+   if(c===2&&r===2)h+='<div class="c hit" aria-label="Casilla libre">★</div>';
+   else h+='<div class="c'+(S.has(cd.g[c][r])?" hit":"")+'">'+cd.g[c][r]+'</div>'}
+  h+='</div>';
+  if(st)h+='<button class="claim" data-c="'+cd.id+'">Cantar '+(st===2?"BINGO":"Línea")+'</button>';
+  w.innerHTML=h;box.appendChild(w)});
+}
+function renderFeed(){
+ var f=$("feed");f.innerHTML="";var cl=R.c?Object.keys(R.c).map(function(k){return R.c[k]}):[];
+ cl.sort(function(a,b){return b.ts-a.ts});
+ if(!cl.length){var e=document.createElement("li");e.textContent="Aún nadie ha cantado.";f.appendChild(e)}
+ cl.slice(0,6).forEach(function(c){
+  var S2=new Set(D.slice(0,c.k||0)),ok=status(c.g,S2)>=c.t,li=document.createElement("li");
+  li.textContent=(c.n||"Jugador")+" cantó "+(c.t===2?"BINGO":"Línea")+" con el cartón "+c.id+" ";
+  var s=document.createElement("span");s.className=ok?"ok":"no";s.textContent=ok?"✔ válido":"✘ no válido";li.appendChild(s);f.appendChild(li)});
+}
+function ui(){
+ $("bAuto").textContent="Automático: "+(auto?"sí":"no");$("bAuto").classList.toggle("on",auto);
+ $("bVoice").textContent="Voz: "+(L.voice?"sí":"no");$("bVoice").classList.toggle("on",L.voice);
+}
+
+/* ---- acciones del anfitrión ---- */
+function draw(){
+ if(!L.host||D.length>=75){stopAuto();return}
+ var left=[];for(var n=1;n<=75;n++)if(D.indexOf(n)<0)left.push(n);
+ var nd=D.concat(left[Math.floor(Math.random()*left.length)]).join(",");
+ R.d=nd;render();api(L.code+"/d","PUT",nd).catch(function(){$("msg").textContent="No se pudo enviar la bola. Revise la conexión y las reglas de Firebase."});
+ if(D.length>=75)stopAuto();
+}
+function startAuto(){auto=true;clearInterval(timer);timer=setInterval(draw,+$("spd").value);ui()}
+function stopAuto(){auto=false;clearInterval(timer);ui()}
+
+/* ---- entrar y salir ---- */
+function enter(){
+ $("home").classList.add("hide");$("game").classList.remove("hide");
+ $("hostCtl").classList.toggle("hide",!L.host);tab(L.host);
+ var link=location.href.split("?")[0].split("#")[0]+"?sala="+L.code;
+ $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&data="+encodeURIComponent(link);
+ loadCards();if(!L.host&&!cards.length)addCard();
+ save();listen();ui();
+ if(!L.host)api(L.code+"/p/"+L.pid,"PUT",{n:L.name,t:Date.now()}).catch(function(){});
+}
+function addCard(){if(cards.length>=20)return;var id=cards.reduce(function(m,c){return Math.max(m,c.id)},0)+1;cards.push({id:id,g:mkCard()});saveCards()}
+function leave(){stopAuto();if(es)es.close();es=null;
+ if(!L.host)api(L.code+"/p/"+L.pid,"DELETE").catch(function(){});
+ L.code="";L.host=false;save();R={};$("game").classList.add("hide");$("home").classList.remove("hide");$("st").textContent="";$("hmsg").textContent=""}
+function newCode(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+
+$("bCreate").onclick=function(){
+ var code=newCode(),nm=$("hName").value.trim()||"Bingo";
+ api(code+"/m","PUT",{n:nm,t:Date.now()}).then(function(){L.code=code;L.host=true;L.name="Anfitrión";enter()})
+ .catch(function(){$("hmsg").textContent="No se pudo crear la sala. Revise las reglas de Firebase (vea la guía).";$("home").classList.remove("hide")});
+};
+$("bJoin").onclick=function(){
+ var code=$("pCode").value.trim().toUpperCase(),nm=$("pName").value.trim();
+ if(!code||!nm){$("hmsg").textContent="Escriba el código de la sala y su nombre.";return}
+ api(code+"/m").then(function(m){if(!m){$("hmsg").textContent="No existe una sala con ese código.";return}L.code=code;L.host=false;L.name=nm;enter()})
+ .catch(function(){$("hmsg").textContent="No se pudo conectar. Revise su internet."});
+};
+$("bLeave").onclick=leave;
+$("bShare").onclick=function(){var link=location.href.split("?")[0].split("#")[0]+"?sala="+L.code;
+ var t="🎱 ¡Juega bingo en línea conmigo! Entra a "+link+" y escribe tu nombre. Código de sala: "+L.code;
+ try{navigator.clipboard.writeText(t).then(function(){$("msg").textContent="Invitación copiada. Pegue en WhatsApp."})}catch(e){$("msg").textContent=t}};
+$("bDraw").onclick=draw;
+$("bAuto").onclick=function(){auto?stopAuto():startAuto()};
+$("spd").onchange=function(){if(auto)startAuto()};
+$("bVoice").onclick=function(){L.voice=!L.voice;save();ui()};
+$("bReset").onclick=function(){
+ if(!resetArm){resetArm=true;this.textContent="¿Seguro? Toque otra vez";clearTimeout(resetT);resetT=setTimeout(function(){resetArm=false;$("bReset").textContent="Nueva partida"},3500);return}
+ resetArm=false;this.textContent="Nueva partida";stopAuto();
+ api(L.code+"/d","DELETE").then(function(){return api(L.code+"/c","DELETE")}).catch(function(){});
+};
+$("bAdd").onclick=function(){addCard();render()};
+$("bClear").onclick=function(){cards=[];saveCards();render()};
+$("cards").onclick=function(e){var t=e.target,x=t.getAttribute("data-x"),c=t.getAttribute("data-c");
+ if(x){cards=cards.filter(function(k){return k.id!==+x});saveCards();render()}
+ if(c){var cd=cards.filter(function(k){return k.id===+c})[0],st=status(cd.g,new Set(D));if(!cd||!st)return;
+  api(L.code+"/c/"+L.pid+"_"+cd.id,"PUT",{n:L.name,id:cd.id,g:cd.g,k:D.length,t:st,ts:Date.now()}).catch(function(){$("msg").textContent="No se pudo enviar el canto."})}};
+$("bGuide").onclick=function(){var g=$("guide");g.classList.toggle("hide");this.setAttribute("aria-expanded",!g.classList.contains("hide"))};
+$("bGuideClose").onclick=function(){$("guide").classList.add("hide");$("bGuide").setAttribute("aria-expanded","false");L.seen=true;save()};
+
+function tab(h){$("gH").classList.toggle("hide",!h);$("gP").classList.toggle("hide",h);$("tH").classList.toggle("on",h);$("tP").classList.toggle("on",!h);$("tH").setAttribute("aria-selected",h);$("tP").setAttribute("aria-selected",!h)}
+$("tH").onclick=function(){tab(true)};$("tP").onclick=function(){tab(false)};
+$("ver").textContent="v"+VERSION;
+var qs=new URLSearchParams(location.search).get("sala");
+if(qs){$("pCode").value=qs.toUpperCase();$("pName").focus()}
+if(!L.seen){$("guide").classList.remove("hide");$("bGuide").setAttribute("aria-expanded","true")}
+if(L.code&&!qs){api(L.code+"/m").then(function(m){if(m)enter();else{L.code="";save()}}).catch(function(){})}
+ui();
+</script>
+</body>
+</html>
