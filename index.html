@@ -102,7 +102,7 @@ label{display:block;color:var(--mute)}
 <div id="gH"><ol>
 <li><b>Cree la sala:</b> escriba el nombre del bingo, su correo y su contraseña de anfitrión, y toque <b>Crear sala</b>. Aparece un código de 5 letras. Solo usted puede sacar bolas, poner premios y confirmar pagos.</li>
 <li><b>Ponga los premios:</b> escriba el premio de la Línea y del BINGO y toque <b>Guardar premios</b>. Todos los jugadores lo ven.</li>
-<li><b>Ponga el precio y el pago:</b> escriba cuánto cuesta cada cartón, cómo pagar y, si tiene, suba la imagen de su QR. Los pedidos aparecen en <b>Pedidos</b>: revise su banco o el efectivo y toque <b>Confirmar pago</b>. El cuadro <b>Pozo y ganancia</b> calcula cuánto va a premios y cuánto le queda a usted. Toque <b>Usar como premios</b> para llenarlos solos.</li>
+<li><b>Ponga el precio y el pago:</b> escriba cuánto cuesta cada cartón, cómo pagar y, si tiene, suba la imagen de su QR. Los pedidos aparecen en <b>Pedidos</b>: revise su banco o el efectivo y toque <b>Confirmar pago</b>. El cuadro <b>Pozo y ganancia</b> calcula cuánto va a premios y cuánto le queda a usted. Toque <b>Usar como premios</b> para llenarlos solos. El cuadro <b>Meta de cartones</b> muestra con una barra cuánto falta para cubrir los premios y para llegar a su ganancia.</li>
 <li><b>Invite a los jugadores:</b> toque <b>Copiar invitación</b> y péguela en WhatsApp, o muéstreles el QR.</li>
 <li><b>Espere a que entren:</b> arriba verá cuántos jugadores hay en la sala.</li>
 <li><b>Saque las bolas:</b> toque <b>Sacar bola</b>, o active <b>Automático</b> y elija la velocidad. Todos ven la bola al mismo tiempo.</li>
@@ -168,13 +168,18 @@ label{display:block;color:var(--mute)}
 <input id="pcT" placeholder="Cómo pagar (ej. QR o efectivo al anfitrión)" maxlength="120">
 <label style="font-size:.85rem;font-weight:600">Porcentaje del recaudado para premios (%)<input id="pcPP" type="number" min="0" max="100" inputmode="numeric" placeholder="65"></label>
 <label style="font-size:.85rem;font-weight:600">Parte de los premios para la Línea (%)<input id="pcPL" type="number" min="0" max="100" inputmode="numeric" placeholder="33"></label>
+<label style="font-size:.85rem;font-weight:600">Rondas que piensa jugar<input id="pcR" type="number" min="1" inputmode="numeric" placeholder="1"></label>
+<label style="font-size:.85rem;font-weight:600">Ganancia que quiere sacar (Bs.)<input id="pcG" type="number" min="0" inputmode="numeric" placeholder="300"></label>
 <label style="font-size:.85rem;font-weight:700">Imagen del QR de pago (opcional)<input id="pcF" type="file" accept="image/*"></label>
 <button id="bPc">Guardar precio y pago</button>
 <h2 class="sp">Pedidos <span id="oSum" style="font-weight:700;font-size:.85rem"></span></h2>
 <ul class="feed" id="orders"></ul>
 <h2 class="sp">Pozo y ganancia</h2>
 <ul class="feed" id="pozo"></ul>
-<button id="bUse" style="margin-top:10px">Usar como premios</button></div>
+<button id="bUse" style="margin-top:10px">Usar como premios</button>
+<h2 class="sp">Meta de cartones</h2>
+<div id="mbar" role="progressbar" aria-label="Avance de la meta de cartones" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" style="position:relative;height:20px;border-radius:10px;background:var(--inset);border:1px solid var(--line);overflow:hidden"><div id="mfill" style="height:100%;width:0;background:linear-gradient(180deg,var(--ac1),var(--ac2));transition:width .4s"></div><div id="mmark" style="position:absolute;top:0;bottom:0;width:3px;left:0;background:var(--ink)"></div></div>
+<p id="mtxt" style="font-size:.85rem;font-weight:600;line-height:1.55;margin:8px 0 0"></p></div>
 </div>
 <div class="row"><button id="bVoice">Voz: no</button></div>
 <p class="msg" id="msg" role="status"></p>
@@ -207,7 +212,7 @@ label{display:block;color:var(--mute)}
 <script>
 /* ===== CONFIGURACIÓN: dirección de su Realtime Database de Firebase ===== */
 var DB="https://bingoqr-46708-default-rtdb.firebaseio.com";
-var VERSION="2.6.0",KEY="bingo_online_v2";
+var VERSION="2.7.0",KEY="bingo_online_v2";
 var $=function(i){return document.getElementById(i)};
 var L={code:"",host:false,name:"",pid:"",seen:false,voice:false};
 try{Object.assign(L,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
@@ -394,6 +399,8 @@ function renderPay(paid){
   li.textContent=o.q+(o.q===1?" cartón":" cartones")+" · Bs. "+o.t+" · "+(o.s==="ok"?"✔ pagado":(o.s==="no"?"✘ rechazado":"⏳ esperando confirmación del anfitrión"));ul.appendChild(li)});
 }
 var PZ={l:0,b:0};
+function nv(v,d){return(v===undefined||v===null||v==="")?d:(+v||0)}
+function num(t){var m=String(t||"").match(/\d[\d.,]*/);if(!m)return 0;var x=m[0].replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",",".");return parseFloat(x)||0}
 function pct(v,d){return(v===undefined||v===null||v==="")?d:Math.min(100,Math.max(0,+v||0))}
 function n2(x){return String(Math.round(x*100)/100)}
 function renderOrders(){
@@ -402,6 +409,8 @@ function renderOrders(){
  if(!$("pcT").value&&document.activeElement!==$("pcT")&&py.t)$("pcT").value=py.t;
  if(!$("pcPP").value&&document.activeElement!==$("pcPP"))$("pcPP").value=pct(py.pp,65);
  if(!$("pcPL").value&&document.activeElement!==$("pcPL"))$("pcPL").value=pct(py.pl,33);
+ if(!$("pcR").value&&document.activeElement!==$("pcR"))$("pcR").value=nv(py.mr,1);
+ if(!$("pcG").value&&document.activeElement!==$("pcG"))$("pcG").value=nv(py.mg,300);
  var ul=$("orders"),all=orderList().sort(function(a,b){return b.ts-a.ts}),cn=0,bs=0;ul.innerHTML="";
  all.forEach(function(o){if(o.s==="ok"){cn+=o.q;bs+=o.t}
   var li=document.createElement("li");li.textContent=(o.n||"Jugador")+": "+o.q+(o.q===1?" cartón":" cartones")+" · Bs. "+o.t+" ";
@@ -413,6 +422,13 @@ function renderOrders(){
  if(!all.length){var e=document.createElement("li");e.textContent="Aún no hay pedidos.";ul.appendChild(e)}
  $("oSum").textContent="· Vendidos: "+cn+" · Recaudado: Bs. "+bs;
  var pp=pct(py.pp,65),pl=pct(py.pl,33),pool=bs*pp/100,l1=Math.floor(pool*pl/100),b1=Math.floor(pool*(100-pl)/100),gan=bs-l1-b1;
+ var mr=Math.max(1,Math.round(nv(py.mr,1))||1),mg=Math.max(0,nv(py.mg,300)),pr=num((R.pz||{}).l)+num((R.pz||{}).b),pc=price(),mt=$("mtxt"),mf=$("mfill"),mk=$("mmark"),mb=$("mbar");
+ if(!(pc>0)){mt.textContent="Ponga un precio al cartón y toque Guardar precio y pago para ver la meta.";mf.style.width="0";mk.style.left="0"}
+ else if(!(pr>0)){mt.textContent="Escriba los premios con números (por ejemplo Bs. 100) y toque Guardar premios para ver la meta.";mf.style.width="0";mk.style.left="0"}
+ else{var np=pr*mr,cp=Math.ceil(np/pc),cm=Math.ceil((np+mg)/pc);
+  mf.style.width=Math.min(100,cn/cm*100)+"%";mk.style.left=Math.min(99,cp/cm*100)+"%";
+  mb.setAttribute("aria-valuemax",cm);mb.setAttribute("aria-valuenow",Math.min(cn,cm));
+  mt.textContent="Premios: Bs. "+n2(pr)+" por ronda × "+mr+(mr===1?" ronda":" rondas")+" = Bs. "+n2(np)+". Vendidos: "+cn+" de "+cm+" cartones para su meta. "+(cn>=cp?"✔ Premios cubiertos. ":"Faltan "+(cp-cn)+" cartones para cubrir los premios ("+cp+" en total, la raya de la barra). ")+(cn>=cm?"✔ Meta lograda: Bs. "+n2(mg)+" de ganancia.":"Faltan "+(cm-cn)+" cartones para ganar Bs. "+n2(mg)+".")}
  PZ={l:l1,b:b1};var pz=$("pozo");pz.innerHTML="";
  [["Recaudado","Bs. "+n2(bs)],["Para premios ("+pp+"%)","Bs. "+n2(l1+b1)],["· Premio Línea ("+pl+"%)","Bs. "+n2(l1)],["· Premio BINGO ("+(100-pl)+"%)","Bs. "+n2(b1)],["Su ganancia (antes de gastos)","Bs. "+n2(gan)]].forEach(function(r){var li=document.createElement("li");li.textContent=r[0]+": "+r[1];pz.appendChild(li)});
 }
@@ -425,7 +441,7 @@ $("orders").onclick=function(e){var t=e.target,a=t.getAttribute("data-ok"),b=t.g
  if(R.o&&R.o[k])R.o[k].s=a?"ok":"no";render();
  api(L.code+"/o/"+k+"/s","PUT",a?"ok":"no").catch(function(){$("msg").textContent="No se pudo actualizar el pedido."})};
 $("bPc").onclick=function(){
- var f=$("pcF").files[0],base={p:Math.max(0,+$("pcP").value||0),t:$("pcT").value.trim(),pp:pct($("pcPP").value,65),pl:pct($("pcPL").value,33)},old=(R.pay||{}).q;if(old)base.q=old;
+ var f=$("pcF").files[0],base={p:Math.max(0,+$("pcP").value||0),t:$("pcT").value.trim(),pp:pct($("pcPP").value,65),pl:pct($("pcPL").value,33),mr:nv($("pcR").value,1),mg:nv($("pcG").value,300)},old=(R.pay||{}).q;if(old)base.q=old;
  function put(v){R.pay=v;render();api(L.code+"/pay","PUT",v).then(function(){$("msg").textContent="Precio y pago guardados."}).catch(function(){$("msg").textContent="No se pudo guardar el precio."})}
  if(f){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
   var r=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
